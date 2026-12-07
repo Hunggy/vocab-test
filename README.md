@@ -187,6 +187,12 @@ python tools/build_vocabulary.py --show 10
 
 重建后刷新页面即可；批次下拉框会自动多出这一批，**不用再改 `index.html` 或 `script.js`**。
 
+### 🖼️ 图片词表 → 词库
+
+把词表图片贴在对话里，按 [`tools/IMAGE_TO_VOCAB.md`](tools/IMAGE_TO_VOCAB.md) 的流程逐条转写：先写 JSON，再用 `python tools/image_vocab.py from-json ...` 生成 `source/*.csv`，检查后再 build。
+
+已经有 CSV 时也可以先跑 `python tools/image_vocab.py check source/<key>.csv`。
+
 **CSV 格式**（UTF-8，表头大小写不限、顺序随意；也接受 `单词/中文/释义/同义词/例句/例句翻译` 等中文列名）：
 
 | 列名 | 是否必填 | 对应内容 |
