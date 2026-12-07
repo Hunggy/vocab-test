@@ -925,6 +925,8 @@ function initApp() {
             hint.textContent = '请选择正确的单词填空:';
         } else if (testDirection === 3) {
             hint.textContent = '听音拼写';
+        } else if (testDirection === 4) {
+            hint.textContent = '翻卡自测';
         }
     }
 
@@ -1452,7 +1454,6 @@ function initApp() {
         document.getElementById('cardActions').style.display = 'flex';
         document.getElementById('wordCard').classList.add('card-flippable');
         document.getElementById('btnSpeedMode').disabled = true;   // 翻卡下不提供速通
-        document.getElementById('directionSelect').disabled = true;
 
         document.getElementById('titleLabel').textContent = '翻卡自测';
         document.getElementById('shortcutHint').textContent = '空格/点击卡片翻面 | → 记住了 | ← 还没记住 | ↑ 回看上一张 | V 发音';
@@ -1475,7 +1476,6 @@ function initApp() {
         document.getElementById('wordCard').classList.remove('card-flippable');
         document.getElementById('wordDisplay').classList.remove('card-face');
         document.getElementById('btnSpeedMode').disabled = false;
-        document.getElementById('directionSelect').disabled = false;
         document.getElementById('titleLabel').textContent = '词速 VocabSprint';
         document.getElementById('shortcutHint').textContent = '快捷键: 1-4选答案 | Enter/空格 下一题 | ←上一题 | →返回 | A收藏 | S斩';
         document.getElementById('btnPrev').textContent = '上一题 (←)';
@@ -1629,6 +1629,15 @@ function initApp() {
         testMode = 3;
         document.getElementById('modeSelect').value = "3";
         syncModeMenu();   // 程序化改值不会派发 change，需手动同步触发按钮文案与选中态
+
+        // 翻卡是独立界面，若从翻卡里跳去复习错题，必须先退出翻卡并切回普通方向，
+        // 否则 nextQuestion 会按「句子填空」渲染到翻卡界面上
+        if (isCardMode) exitCardMode();
+        if (testDirection === 4) {
+            testDirection = 0;
+            document.getElementById('directionSelect').value = 0;
+            updateDirectionUI();
+        }
 
         unmasteredIndices = [];
         reviewQueue = [];
@@ -2261,7 +2270,7 @@ function initApp() {
         document.getElementById('btnReturn').disabled = true;
         currentWord = null; currentWordIndex = null;
         updateScoreAndProgress();
-        if (testMode === 5) { enterCardMode(); return; }
+        if (testDirection === 4) { enterCardMode(); return; }
         if (isCardMode) exitCardMode();
         nextQuestion();
     }
@@ -2779,6 +2788,8 @@ function initApp() {
                 questionCounter = d.questionCounter || 0;
                 slashedWords = new Set(d.slashedWords || []);
                 testMode = d.testMode ?? 0; testDirection = d.testDirection ?? 0;
+                // 旧版本把「翻卡自测」放在练习模式（testMode=5）；现在它属于练习方向（testDirection=4）
+                if (testMode === 5) { testMode = 0; testDirection = 4; }
                 darkMode = d.darkMode ?? false; fontSizes = d.fontSizes || { large: 26, medium: 15, small: 12 };
                 selectedDate = d.selectedDate || '0509';
                 autoSpeak = d.autoSpeak ?? false;
